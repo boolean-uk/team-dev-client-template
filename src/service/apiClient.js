@@ -9,8 +9,38 @@ async function register(email, password) {
   return await login(email, password);
 }
 
-async function createProfile(userId, firstName, lastName, githubUrl, bio) {
-  return await patch(`users/${userId}`, { firstName, lastName, githubUrl, bio });
+async function createProfile(
+  userId,
+  firstName,
+  lastName,
+  githubUrl,
+  bio,
+  email,
+  mobile,
+  role,
+  specialism,
+  cohort,
+  startDate,
+  endDate
+) {
+  return await patch(`users/${userId}`, {
+    firstName,
+    lastName,
+    githubUrl,
+    bio,
+    email,
+    mobile,
+    role,
+    specialism,
+    cohort,
+    startDate,
+    endDate
+  });
+}
+
+async function getUserDetails(userId) {
+  const res = await get(`users/${userId}`);
+  return res.data.user;
 }
 
 async function getPosts() {
@@ -52,4 +82,4 @@ async function request(method, endpoint, data, auth = true) {
   return response.json();
 }
 
-export { login, getPosts, register, createProfile };
+export { login, getPosts, register, createProfile, getUserDetails, post, patch };
