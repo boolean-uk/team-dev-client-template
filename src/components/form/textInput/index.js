@@ -1,8 +1,20 @@
 import { useState } from 'react';
 
-const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
+const TextInput = ({
+  value,
+  onChange,
+  errorResponse = '',
+  name,
+  label,
+  icon,
+  require = false,
+  type = 'text',
+  readOnly = false
+}) => {
   const [input, setInput] = useState('');
   const [showpassword, setShowpassword] = useState(false);
+  // form is valid if has a text value or field is optional
+  // const [isValid, setIsValid] = useState(!!value || !require);
   if (type === 'password') {
     return (
       <div className="inputwrapper">
@@ -11,12 +23,22 @@ const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
           type={type}
           name={name}
           value={value}
+          required={require}
+          readOnly={readOnly}
           onChange={(e) => {
             onChange(e);
             setInput(e.target.value);
           }}
         />
-        {showpassword && <input type="text" name={name} value={input} className="passwordreveal" />}
+        {showpassword && (
+          <input
+            type="text"
+            name={name}
+            value={input}
+            className="passwordreveal"
+            readOnly={readOnly}
+          />
+        )}
         <button
           className={`showpasswordbutton formbutton ${showpassword === true && '__faded'}`}
           onClick={(e) => {
@@ -26,6 +48,7 @@ const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
         >
           <EyeLogo />
         </button>
+        {errorResponse && <span className="input-invalid">{errorResponse}</span>}
       </div>
     );
   } else {
@@ -36,10 +59,13 @@ const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
           type={type}
           name={name}
           value={value}
+          required={require}
+          readOnly={readOnly}
           onChange={onChange}
           className={icon && 'input-has-icon'}
         />
         {icon && <span className="input-icon">{icon}</span>}
+        {errorResponse && <span className="input-invalid">{errorResponse}</span>}
       </div>
     );
   }
