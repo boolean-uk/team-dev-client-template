@@ -72,7 +72,7 @@ const Register = () => {
                 } 
                 catch (err) {
                   if (err.status === 400) {
-                    alert('Email is already in use');
+                    alert("Email is already in use");
                   }
                 }
               }

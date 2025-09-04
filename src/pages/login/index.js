@@ -42,7 +42,7 @@ const Login = () => {
               }  
               catch (err) {
                 if (err.status === 401) {
-                  alert('Email or password is wrong');
+                  alert("Email or password is wrong");
                 }
               }
             }}
