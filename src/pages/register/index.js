@@ -14,6 +14,29 @@ const Register = () => {
     setFormData({ ...formData, [name]: value });
   };
 
+  const validateEmail = (email) => {
+    const mailFormat = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+    if (email.match(mailFormat)) {
+      return true; 
+    } 
+    else {
+      alert("You have entered an invalid email address");
+      return false;
+    }
+
+  }  
+
+  const validatePassword = (password) => {
+    const passwordFormat = /^(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/;
+    if (password.match(passwordFormat)) {
+      return true; 
+    } 
+    else {
+      alert("Your password is not in the right format"); 
+      return false;
+    }
+  }
+
   return (
     <div className="bg-blue register credentialpage">
       <CredentialsCard
@@ -42,7 +65,18 @@ const Register = () => {
           </form>
           <Button
             text="Sign up"
-            onClick={() => onRegister(formData.email, formData.password)}
+            onClick={async () => {
+              if (validateEmail(formData.email) && validatePassword(formData.password)) {
+                try {
+                  await onRegister(formData.email, formData.password);
+                } 
+                catch (err) {
+                  if (err.status === 400) {
+                    alert('Email is already in use');
+                  }
+                }
+              }
+            }}
             classes="green width-full"
           />
         </div>
