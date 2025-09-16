@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
-  const [input, setInput] = useState('');
+const TextInput = ({ value, onChange, name, label, icon, type = 'text', placeholder }) => {
   const [showpassword, setShowpassword] = useState(false);
+  const [input, setInput] = useState(value);
   if (type === 'password') {
     return (
       <div className="inputwrapper">
@@ -11,9 +11,10 @@ const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
           type={type}
           name={name}
           value={value}
+          placeholder = {placeholder}
           onChange={(e) => {
             onChange(e);
-            setInput(e.target.value);
+            setInput(e.target.value)
           }}
         />
         {showpassword && <input type="text" name={name} value={input} className="passwordreveal" />}
@@ -22,6 +23,7 @@ const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
           onClick={(e) => {
             e.preventDefault();
             setShowpassword(!showpassword);
+
           }}
         >
           <EyeLogo />
@@ -36,6 +38,7 @@ const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
           type={type}
           name={name}
           value={value}
+          placeholder = {placeholder}
           onChange={onChange}
           className={icon && 'input-has-icon'}
         />
@@ -43,7 +46,7 @@ const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
       </div>
     );
   }
-};
+}
 
 const EyeLogo = () => {
   return (

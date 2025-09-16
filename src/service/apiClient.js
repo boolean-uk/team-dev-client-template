@@ -5,16 +5,23 @@ async function login(email, password) {
 }
 
 async function register(email, password) {
-  await post('users', { email, password }, false);
+  await post('signup', { email, password }, false);
   return await login(email, password);
 }
 
-async function createProfile(userId, firstName, lastName, githubUrl, bio) {
-  return await patch(`users/${userId}`, { firstName, lastName, githubUrl, bio });
+async function createProfile(userId, first_name, last_name, username, github_username, mobile, bio, role, specialism, cohort, start_date, end_date, photo) {
+  console.log(userId, first_name, last_name, username, github_username, mobile, bio, role, specialism, cohort, start_date, end_date, photo)
+
+  cohort = parseInt(cohort)
+  photo = JSON.stringify(photo)
+
+  await post(`profiles`, { userId, first_name, last_name, username, github_username, mobile, bio, role, specialism, cohort, start_date, end_date, photo });
+  return await patch(`users/${userId}`, {})
 }
 
 async function getPosts() {
   const res = await get('posts');
+  console.log(res.data.posts + " <- this is from apiClient.js");
   return res.data.posts;
 }
 
@@ -48,6 +55,12 @@ async function request(method, endpoint, data, auth = true) {
   }
 
   const response = await fetch(`${API_URL}/${endpoint}`, opts);
+
+  if (!response.ok) {
+    const error = new Error(response.message || `Request failed with status ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
 
   return response.json();
 }

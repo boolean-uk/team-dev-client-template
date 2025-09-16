@@ -8,18 +8,21 @@ import Verification from './pages/verification';
 import { AuthProvider, ProtectedRoute } from './context/auth';
 import { ModalProvider } from './context/modal';
 import Welcome from './pages/welcome';
+import { FormProvider } from './context/form';
+import Cohort from './pages/cohort';
+
 
 const App = () => {
   return (
     <>
       <AuthProvider>
+        <FormProvider>
         <ModalProvider>
           <Routes>
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             <Route path="loading" element={<Loading />} />
             <Route path="verification" element={<Verification />} />
-
             <Route
               index
               element={
@@ -36,8 +39,17 @@ const App = () => {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="cohorts"
+              element={
+                <ProtectedRoute>
+                  <Cohort />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
         </ModalProvider>
+        </FormProvider>
       </AuthProvider>
     </>
   );
