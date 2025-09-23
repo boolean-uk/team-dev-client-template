@@ -1,19 +1,84 @@
-import { useState } from 'react';
-import SearchIcon from '../../assets/icons/searchIcon';
+
+
+import { useState, useEffect } from 'react';
+
+
+
 import Button from '../../components/button';
 import Card from '../../components/card';
 import CreatePostModal from '../../components/createPostModal';
-import TextInput from '../../components/form/textInput';
 import Posts from '../../components/posts';
 import useModal from '../../hooks/useModal';
 import './style.css';
+import Cohorts from './cohorts';
+import { useUserRoleData } from '../../context/userRole.';
+import Students from './students';
+import TeachersDashboard from './teachers';
+import useAuth from '../../hooks/useAuth';
+import jwtDecode from 'jwt-decode';
+import Search from './search';
+
+import { getUserById, get } from '../../service/apiClient';
+import UserIcon from '../../components/profile-icon';
+
 
 const Dashboard = () => {
-  const [searchVal, setSearchVal] = useState('');
+  const { token } = useAuth();
+  const [students, setStudents] = useState([]);
+  const [cohort, setCohort] = useState([]);
+  const [course, setCourse] = useState([]);
+  
+   const [cohorts, setCohorts] = useState(null) 
+  
+  // Safely decode token with fallback
+  let decodedToken = {};
+  try {
+    if (token || localStorage.getItem('token')) {
+      decodedToken = jwtDecode(token || localStorage.getItem('token')) || {};
+    }
+  } catch (error) {
+    console.error('Invalid token in Dashboard:', error);
+  }
 
-  const onChange = (e) => {
-    setSearchVal(e.target.value);
-  };
+  // to view people My Cohort
+  useEffect(() => {
+    async function fetchCohortData() {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) {
+          console.error('No token found.');
+          return;
+        }
+                        
+        let userId;
+        try {
+            const decodedToken = jwtDecode(token);
+            userId = decodedToken.userId;
+        } catch (decodeError) {
+            console.error('Invalid token:', decodeError);
+            return;
+        }
+        
+        const user = await getUserById(userId);
+        const data = await get(`cohorts/${user.profile.cohort.id}`);
+
+        setCohort(data.data.cohort)
+        setCourse(data.data.cohort);
+        setStudents(data.data.cohort.profiles)
+
+      } catch (error) {
+        console.error('fetchCohortData() in dashboard/index.js:', error);
+      }
+    }
+    fetchCohortData();
+  }, []);
+  
+  const fullName = `${decodedToken.firstName || decodedToken.first_name || 'Current'} ${decodedToken.lastName || decodedToken.last_name || 'User'}`;
+  const initials = fullName?.match(/\b(\w)/g)?.join('') || 'NO';
+  const  { userRole, setUserRole } = useUserRoleData();
+
+
+
 
   // Use the useModal hook to get the openModal and setModal functions
   const { openModal, setModal } = useModal();
@@ -27,14 +92,47 @@ const Dashboard = () => {
     openModal();
   };
 
+  useEffect(() => {
+    async function fetchAndSetUserRole() {
+      const storedToken = token || localStorage.getItem('token');
+      if (!storedToken) return;
+      try {
+        const decoded = jwtDecode(storedToken);
+        const user = await getUserById(decoded.userId);
+        // check the role from backend
+        const roleName = user.profile.role.name;
+        if (roleName === 'ROLE_TEACHER') setUserRole(1);
+        else if (roleName === 'ROLE_STUDENT') setUserRole(2);
+        else setUserRole(null);
+      } catch (error) {
+        console.error('Error fetching user role from backend:', error);
+      }
+    }
+    fetchAndSetUserRole();
+  }, [token, setUserRole]);
+
+    useEffect(() => {
+    async function fetchCohorts() {
+        try {
+        const response = await get("cohorts");
+        setCohorts(response.data.cohorts);
+        } catch (error) {
+        console.error("Error fetching cohorts:", error);
+        }
+    }
+
+    fetchCohorts(); 
+    }, []);
+
   return (
     <>
       <main>
         <Card>
           <div className="create-post-input">
             <div className="profile-icon">
-              <p>AJ</p>
+              <p>{initials}</p>
             </div>
+
             <Button text="What's on your mind?" onClick={showModal} />
           </div>
         </Card>
@@ -43,15 +141,37 @@ const Dashboard = () => {
       </main>
 
       <aside>
-        <Card>
-          <form onSubmit={(e) => e.preventDefault()}>
-            <TextInput icon={<SearchIcon />} value={searchVal} name="Search" onChange={onChange} />
-          </form>
-        </Card>
+        <Search />
+        { userRole === null || userRole === undefined ? (
+          <div>Loading...</div>
+        ) : (
 
-        <Card>
-          <h4>My Cohort</h4>
-        </Card>
+          userRole === 2 ? (
+            <Card>
+              <h3>My Cohort</h3>
+              <p className='padding-top'>{course.name}, Cohort {cohort.id}</p>
+              <section className='cohort-teachers-container border-top'>
+                
+                {students.map((student) => (
+                  <UserIcon
+                    key={student.id}
+                    id={student.id}
+                    initials={initials}
+                    firstname={student.firstName}
+                    lastname={student.lastName}
+                  />
+                ))}
+              </section>
+            </Card>
+          ) : (
+            <>
+          <Cohorts cohorts={cohorts}/>
+          <Students/>
+          <TeachersDashboard/>
+          </>
+          )
+        )}
+         
       </aside>
     </>
   );
