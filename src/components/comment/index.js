@@ -1,9 +1,43 @@
-const Comment = ({ name, content }) => {
+import MenuComment from './dropdown';
+import { useComments } from '../../context/comments';
+import './style.css';
+
+const Comment = ({ id,userId, name, content, postId, commentId, onCommentDeleted }) => {
+  const { deleteComment } = useComments();
+
+  const initials = name?.match(/\b(\w)/g);
+
+  const handleDeleteComment = async () => {
+    const success = await deleteComment(postId, commentId);
+    if (success && onCommentDeleted) {
+      onCommentDeleted(commentId);
+    }
+  };
+
   return (
-    <>
-      <h6>{name}</h6>
-      <p>{content}</p>
-    </>
+    <div className="comment">
+      <div className="comment__avatar">
+        <div className="profile-icon">
+          <p>{initials}</p>
+        </div>
+      </div>
+      <div className="comment__bubble">
+        <h6 className="comment__author">{name}</h6>
+        <p className="comment__content">{content}</p>
+      </div>
+     <MenuComment 
+        report={id !== userId}
+        del={id === userId}
+        edit={id === userId}
+         commentText={content} 
+         postId={postId} 
+         commentId={commentId} 
+         name={name} 
+         onCommentDeleted={onCommentDeleted}
+         onDeleteComment={handleDeleteComment}
+       />
+ 
+ </div>
   );
 };
 

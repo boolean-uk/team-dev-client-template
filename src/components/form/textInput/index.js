@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
-  const [input, setInput] = useState('');
+const TextInput = ({ value, onChange, name, label, icon,iconRight, type = 'text', placeholder, readOnly = false }) => {
   const [showpassword, setShowpassword] = useState(false);
+  const [input, setInput] = useState(value);
   if (type === 'password') {
     return (
       <div className="inputwrapper">
@@ -11,10 +11,12 @@ const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
           type={type}
           name={name}
           value={value}
+          placeholder = {placeholder}
           onChange={(e) => {
             onChange(e);
-            setInput(e.target.value);
+            setInput(e.target.value)
           }}
+          readOnly={readOnly}
         />
         {showpassword && <input type="text" name={name} value={input} className="passwordreveal" />}
         <button
@@ -22,6 +24,7 @@ const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
           onClick={(e) => {
             e.preventDefault();
             setShowpassword(!showpassword);
+
           }}
         >
           <EyeLogo />
@@ -36,14 +39,17 @@ const TextInput = ({ value, onChange, name, label, icon, type = 'text' }) => {
           type={type}
           name={name}
           value={value}
+          placeholder = {placeholder}
           onChange={onChange}
-          className={icon && 'input-has-icon'}
+          readOnly={readOnly}
+          className={(icon && !iconRight) ? 'input-has-icon' : 'input-has-icon-right'}
+
         />
-        {icon && <span className="input-icon">{icon}</span>}
+        {icon && <span className={`${iconRight ? 'input-icon-right' : 'input-icon'}`}>{icon}</span>}
       </div>
     );
   }
-};
+}
 
 const EyeLogo = () => {
   return (

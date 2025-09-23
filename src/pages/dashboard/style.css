@@ -19,3 +19,109 @@ aside {
   max-width: 100% !important;
   background-color: var(--color-blue5);
 }
+
+
+.dashboard-cohort-item {
+  margin-bottom: 20px;
+}
+
+.cohort-header {
+  display: flex;
+  align-items: center;
+}
+
+.course-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Farger per kurs */
+.software-icon {
+  background: #28C846;
+}
+
+.front-icon {
+  background: #6E6EDC;
+}
+
+.data-icon {
+  background: #46A0FA;
+}
+
+.course-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+
+.cohort-name {
+  font-size: 16px;
+  color: #64648C;
+  margin-top: 4px;
+}
+
+.course-text {
+  display: flex;
+  flex-direction: column;
+}
+
+
+.dashboard-course-name {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 0;
+}
+
+.student-button {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: row; 
+  align-items: center;
+  justify-content: center;
+  width: 199px; 
+  height: 56px; 
+  padding: 14px 24px; 
+  gap: 8px; 
+  border-radius: 8px; 
+  background: #F0F5FA;
+  color: #64648C;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+
+}
+
+.people {
+  font-size: 16px;
+  color: #64648C;
+  border-bottom: 1px solid var(--color-blue5);
+  padding: 10px 10px;
+  
+}
+
+.cohort-teachers-container {
+  display: grid;
+  gap: 20px;
+}
+
+.border-top {
+  border-top: 1px solid #ccc;
+  padding-top: 20px;
+  padding-bottom: 10px;
+}
+
+.padding-top {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.cohort-name-student {
+  margin-left: 50px;
+  font-size: 16px;
+  color: #64648C;
+  margin-top: 4px;
+}
