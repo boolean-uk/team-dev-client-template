@@ -1,0 +1,9 @@
+.user-panel {
+    position: absolute;
+    z-index: 2000;
+}
+
+
+.card {
+    width: 450px;
+}
