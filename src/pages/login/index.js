@@ -5,9 +5,11 @@ import useAuth from '../../hooks/useAuth';
 import CredentialsCard from '../../components/credentials';
 import './login.css';
 
+
 const Login = () => {
-  const { onLogin } = useAuth();
+  const { onLogin} = useAuth();
   const [formData, setFormData] = useState({ email: '', password: '' });
+
 
   const onChange = (e) => {
     const { name, value } = e.target;
@@ -36,7 +38,16 @@ const Login = () => {
           </form>
           <Button
             text="Log in"
-            onClick={() => onLogin(formData.email, formData.password)}
+            onClick={async () => {
+              try {
+              await onLogin(formData.email, formData.password);      
+              }  
+              catch (err) {
+                if (err.status === 401) {
+                  alert("Email or password is wrong");
+                }
+              }
+            }}
             classes="green width-full"
           />
         </div>

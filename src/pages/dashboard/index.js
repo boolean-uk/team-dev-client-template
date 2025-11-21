@@ -1,57 +1,142 @@
-import { useState } from 'react';
-import SearchIcon from '../../assets/icons/searchIcon';
+
+
+import { useEffect } from 'react';
+
+
+
 import Button from '../../components/button';
 import Card from '../../components/card';
 import CreatePostModal from '../../components/createPostModal';
-import TextInput from '../../components/form/textInput';
 import Posts from '../../components/posts';
 import useModal from '../../hooks/useModal';
 import './style.css';
+import Cohorts from './cohorts';
+import Students from './students';
+import TeachersDashboard from './teachers';
+import Search from './search';
+
+import UserIcon from '../../components/profile-icon';
+import SimpleProfileCircle from '../../components/simpleProfileCircle';
+import { useLoading } from '../../context/loading';
+import { usePosts } from '../../context/posts';
+import { useData } from '../../context/data';
+import useAuth from '../../hooks/useAuth';
 
 const Dashboard = () => {
-  const [searchVal, setSearchVal] = useState('');
+ 
+  const {cohorts,students, teachers, myCohort, studentsInMyCohort, myProfile, userRole} = useData()
+  const{refresh} = useAuth()
+  
+  
 
-  const onChange = (e) => {
-    setSearchVal(e.target.value);
-  };
-
-  // Use the useModal hook to get the openModal and setModal functions
   const { openModal, setModal } = useModal();
+  const { showGlobalLoading, hideGlobalLoading } = useLoading();
+  const { loading: postsLoading, posts } = usePosts();
 
   // Create a function to run on user interaction
   const showModal = () => {
-    // Use setModal to set the header of the modal and the component the modal should render
-    setModal('Create a post', <CreatePostModal />); // CreatePostModal is just a standard React component, nothing special
-
-    // Open the modal!
+    setModal('Create a post', <CreatePostModal />); 
     openModal();
   };
+
+
+  // Handle global loading based on posts loading state
+  useEffect(() => {
+    if (postsLoading && posts.length === 0) {
+      showGlobalLoading('Loading posts...');
+    } else {
+      hideGlobalLoading();
+    }
+  }, [postsLoading, posts.length, showGlobalLoading, hideGlobalLoading]);
+
+  
 
   return (
     <>
       <main>
         <Card>
           <div className="create-post-input">
-            <div className="profile-icon">
-              <p>AJ</p>
-            </div>
+            {/* <div className="profile-icon"> */}
+            <SimpleProfileCircle
+            photo={localStorage.getItem("userPhoto")}
+              initials={
+  myProfile && myProfile.firstName && myProfile.lastName
+      ? myProfile.firstName.charAt(0) + myProfile.lastName.charAt(0)
+      : ""
+             } />
+
+{/*                 <UserIcon
+                    menu={false}
+                    id={decodedToken.userId}
+                    initials={initials}
+                    firstname={decodedToken.firstName}
+                    lastname={decodedToken.lastName}
+                    role={decodedToken.role || 'User'}
+                  /> */}
+              {/* <p>{initials}</p> */}
+            {/* </div> */}
+
             <Button text="What's on your mind?" onClick={showModal} />
           </div>
         </Card>
 
-        <Posts />
+        <Posts refresh={refresh}/>
       </main>
 
       <aside>
         <Card>
-          <form onSubmit={(e) => e.preventDefault()}>
-            <TextInput icon={<SearchIcon />} value={searchVal} name="Search" onChange={onChange} />
-          </form>
+        <Search />
         </Card>
 
-        <Card>
-          <h4>My Cohort</h4>
-        </Card>
+          {userRole === 2 ? (
+            <Card>
+              <h3>My Cohort</h3>
+              {myCohort !== null ? ( 
+                <div>
+                <p className='padding-top'>{myCohort.course.name}, Cohort {myCohort.id}</p>
+              <section className='cohort-teachers-container border-top'>
+                <ul className="students-list-teacher-view">
+                  {studentsInMyCohort.map((student, index) => (
+                    <li key={index} className="student-item">
+                      <div>
+                        <UserIcon
+                          photo={student.photo}
+                          key={student.id}
+                          id={student.id}
+                          initials={student.firstName.charAt(0) + student.lastName.charAt(0)}
+                          firstname={student.firstName}
+                          lastname={student.lastName}
+                          role={"Student"}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul> 
+              </section> 
+              </div> ):(
+                
+                <div className="">
+                  <p className='padding-top'></p>
+                <h3 className="loading-cohorts">Loading...</h3>
+                <div className="loadingscreen-loader">
+                <span></span>
+                </div>
+                </div>
+               
+               
+              )}
+            </Card>
+          ) : (
+            <>
+              <Cohorts cohorts={cohorts}/>
+              <Students students={students} />
+              <TeachersDashboard teachers = {teachers}/>
+
+            </>
+
+          )
+}
+         
       </aside>
     </>
   );
