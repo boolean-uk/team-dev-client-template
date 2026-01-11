@@ -9,25 +9,51 @@ import SquareBracketsIcon from '../../assets/icons/squareBracketsIcon';
 import Menu from '../menu';
 import MenuItem from '../menu/menuItem';
 import './style.css';
+import SimpleProfileCircle from '../simpleProfileCircle';
 
-const ProfileCircle = ({ initials }) => {
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
+/*
+ADDED A PROP CLICKABLE
+use the className='profile-circle-noclick' if you need the ProfileCircle but
+do not need the menu options (this is used in the posts in dashboard for both 
+teachers and students)
+*/
+const ProfileCircle = ({ id, initials, menuVisible, clickable, photo=null }) => {
+  const [isMenuVisible, setIsMenuVisible] = useState(menuVisible || false);
 
   return (
-    <div className="profile-circle" onClick={() => setIsMenuVisible(!isMenuVisible)}>
-      {isMenuVisible && <CascadingMenu />}
+
+    <>
+    {clickable ? (
+      <div className="profile-circle" onClick={() => setIsMenuVisible(!isMenuVisible)}>
+      {isMenuVisible && <CascadingMenu id = {id} />}
+
 
       <div className="profile-icon">
-        <p>{initials}</p>
+        <SimpleProfileCircle photo={photo} initials={initials} />
+
       </div>
     </div>
+    ) : (
+      <div className="profile-circle-noclick">
+        <div className="profile-icon">
+          <SimpleProfileCircle photo={photo} initials={initials} />
+          
+        </div>
+      </div>
+    )}
+    </>
+    
   );
 };
 
-const CascadingMenu = () => {
+
+export const CascadingMenu = ({ id, setIsMenuVisible, setRefresh}) => {
+
+  const [clicked, setClicked] = useState(false);
+
   return (
     <Menu className="profile-circle-menu">
-      <MenuItem icon={<ProfileIcon />} text="Profile" />
+      <MenuItem icon={<ProfileIcon />} text="Profile" linkTo={`/profile/${id}`} />
       <MenuItem icon={<AddIcon />} text="Add note" />
 
       <MenuItem icon={<CohortIcon />} text="Move to cohort">
@@ -43,8 +69,26 @@ const CascadingMenu = () => {
           <MenuItem icon={<CohortIconFill />} text="Cohort 3" />
         </MenuItem>
       </MenuItem>
-
-      <MenuItem icon={<DeleteIcon />} text="Delete student" />
+      {clicked ? 
+      <MenuItem 
+        icon={<DeleteIcon />} 
+        text="Confirm deletion" 
+        profileId = {id} 
+        clickable="DeleteUser" 
+        style={{color: 'red'}} 
+        setIsMenuVisible={setIsMenuVisible} 
+        setRefresh={setRefresh} 
+      />
+      :
+      <MenuItem icon={<DeleteIcon />} 
+        text="Delete student" 
+        clickable="Clicked" 
+        clicked={clicked} 
+        setClicked={setClicked} 
+        setIsMenuVisible={setIsMenuVisible} 
+        setRefresh={setRefresh} 
+      />
+      }
     </Menu>
   );
 };

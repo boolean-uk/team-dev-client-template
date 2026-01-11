@@ -2,33 +2,62 @@ import { useState } from 'react';
 import useModal from '../../hooks/useModal';
 import './style.css';
 import Button from '../button';
+// eslint-disable-next-line camelcase
+import jwt_decode from 'jwt-decode';
+import useAuth from '../../hooks/useAuth';
+import { put } from '../../service/apiClient';
+import SimpleProfileCircle from '../simpleProfileCircle';
 
-const EditPostModal = () => {
+
+
+const EditPostModal = ({ postText, postId, name }) => {
   const { closeModal } = useModal();
+  const { token } = useAuth();
   const [message, setMessage] = useState(null);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(postText || '');
+  const initials = name?.match(/\b(\w)/g)?.join('') || 'NA';
 
   const onChange = (e) => {
     setText(e.target.value);
   };
 
-  const onSubmit = () => {
-    setMessage('Submit button was clicked! Closing modal in 2 seconds...');
+  const onSubmit = async () => {
+    try {
+      const { userId } = jwt_decode(token || localStorage.getItem('token')) || {};
+      if (!userId) {
+        setMessage('Could not determine user. Please log in again.');
+        return;
+      }
 
-    setTimeout(() => {
-      setMessage(null);
-      closeModal();
-    }, 2000);
+    const postResponse = await put(`posts/${String(postId)}`, { content: text, userId });
+      console.log('Post updated successfully:', postResponse);
+      setMessage('Posted! Closing modal in 1.5 seconds...');
+      setTimeout(() => {
+        setMessage(null);
+        closeModal();
+      }, 1500);
+    } catch (error) {
+      console.error('Error creating post:', error);
+      setMessage('Failed to create post. Please try again.');
+    }
+
+    
+    window.location.reload();
+
+    console.log('Submitting comment:', text);
   };
 
   return (
     <>
       <section className="create-post-user-details">
         <div className="profile-icon">
-          <p>AJ</p>
+          <SimpleProfileCircle
+          photo={localStorage.getItem("userPhoto")}
+          initials={initials} />
+          {/* <p>{initials}</p> */}
         </div>
         <div className="post-user-name">
-          <p>Alex J</p>
+          <p>{name}</p>
         </div>
       </section>
 
