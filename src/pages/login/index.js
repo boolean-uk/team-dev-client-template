@@ -4,10 +4,17 @@ import TextInput from '../../components/form/textInput';
 import useAuth from '../../hooks/useAuth';
 import CredentialsCard from '../../components/credentials';
 import './login.css';
+import { useUserRoleData } from '../../context/userRole.';
+import { get } from '../../service/apiClient';
+// eslint-disable-next-line camelcase
+import jwt_decode from 'jwt-decode';
+import { useNavigate } from 'react-router-dom';
 
 const Login = () => {
-  const { onLogin } = useAuth();
+  const { onLogin} = useAuth();
   const [formData, setFormData] = useState({ email: '', password: '' });
+  const {setUserRole} = useUserRoleData()
+  const navigate = useNavigate()
 
   const onChange = (e) => {
     const { name, value } = e.target;
@@ -36,7 +43,20 @@ const Login = () => {
           </form>
           <Button
             text="Log in"
-            onClick={() => onLogin(formData.email, formData.password)}
+            onClick={async () => {
+              try {
+              await onLogin(formData.email, formData.password);
+              const { userId } = jwt_decode(localStorage.getItem('token'));
+              const role = await get(`users/${userId}`)
+              setUserRole(role.data.user.profile.role.id)
+              navigate("/")
+              }  
+              catch (err) {
+                if (err.status === 401) {
+                  alert("Email or password is wrong");
+                }
+              }
+            }}
             classes="green width-full"
           />
         </div>
