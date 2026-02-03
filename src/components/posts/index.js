@@ -1,27 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Post from '../post';
-import { getPosts } from '../../service/apiClient';
+import { usePosts } from '../../context/posts';
 
-const Posts = () => {
-  const [posts, setPosts] = useState([]);
+const Posts = ({ onPostAdded }) => {
+  const { posts, loading, addPost } = usePosts();
 
+  // Expose the function to add a new post
   useEffect(() => {
-    getPosts().then(setPosts);
-  }, []);
+    if (onPostAdded) {
+      onPostAdded.current = (newPost) => {
+        addPost(newPost);
+      };
+    }
+  }, [onPostAdded, addPost]);
+
+  if (loading) {
+    return <div>Loading posts...</div>;
+  }
 
   return (
     <>
-      {posts.map((post) => {
-        return (
-          <Post
-            key={post.id}
-            name={`${post.author.firstName} ${post.author.lastName}`}
-            date={post.createdAt}
-            content={post.content}
-            comments={post.comments}
-          />
-        );
-      })}
+      {posts.map((post) => (
+        <Post key={post.id} post={post} />
+      ))}
     </>
   );
 };
